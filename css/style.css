@@ -1,0 +1,476 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body, html {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+#map {
+  height: 100%;
+  width: 100%;
+  z-index: 1;
+}
+
+.leaflet-tile-pane {
+  filter: saturate(0.9) brightness(0.98);
+}
+
+.leaflet-top.leaflet-left {
+  top: auto;
+  bottom: 20px;
+  left: auto;
+  right: 12px;
+}
+
+.leaflet-control-zoom {
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+/* Topo Flutuante com Barra de Pesquisa */
+.top-bar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 460px;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.header-card {
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  padding: 12px 14px 14px;
+  color: #f8fafc;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+}
+
+.header-top-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #34d399;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+.brand h1 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.brand p {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* Barra de Pesquisa */
+.search-box {
+  position: relative;
+}
+
+.search-box input {
+  width: 100%;
+  background: #ffffff;
+  border: 2px solid transparent;
+  color: #0f172a;
+  padding: 12px 38px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-box input::placeholder {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.search-box input:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+}
+
+.search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #059669;
+  font-size: 14px;
+}
+
+.btn-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #e2e8f0;
+  border: none;
+  color: #475569;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-clear.hidden {
+  display: none;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 14px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+  max-height: 240px;
+  overflow-y: auto;
+  z-index: 1200;
+  border: 1px solid #e2e8f0;
+}
+
+.search-dropdown.hidden {
+  display: none;
+}
+
+.search-item {
+  padding: 11px 13px;
+  border-bottom: 1px solid #f1f5f9;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.search-item:last-child {
+  border-bottom: none;
+}
+
+.search-item:active, .search-item:hover {
+  background: #f8fafc;
+}
+
+.search-item i {
+  color: #059669;
+  margin-top: 3px;
+  font-size: 13px;
+}
+
+.search-item-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  display: block;
+}
+
+.search-item-sub {
+  font-size: 11.5px;
+  color: #64748b;
+  display: block;
+  margin-top: 1px;
+}
+
+.search-status {
+  padding: 13px;
+  font-size: 12.5px;
+  color: #64748b;
+  text-align: center;
+}
+
+/* Etiquetas compactas no mapa */
+.price-pin {
+  background: #0f172a;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 11.5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 2px solid #10b981;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.price-pin.selected {
+  background: #10b981;
+  color: #0f172a;
+  transform: translate(-50%, -50%) scale(1.14);
+  z-index: 900;
+}
+
+/* Pino do hotel buscado */
+.hotel-pin {
+  background: #ea4335;
+  color: #ffffff;
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg) translate(12px, -12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
+}
+
+.hotel-pin i {
+  transform: rotate(45deg);
+  font-size: 14px;
+}
+
+/* Marcador "Você está aqui" */
+.you-here-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+}
+
+.you-here-label {
+  background: #1a73e8;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(26, 115, 232, 0.55);
+  white-space: nowrap;
+  margin-bottom: 5px;
+}
+
+.you-here-dot {
+  width: 16px;
+  height: 16px;
+  background: #1a73e8;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.35);
+  position: relative;
+}
+
+.you-here-dot::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid #4285f4;
+  animation: pulseGps 1.8s infinite ease-out;
+}
+
+@keyframes pulseGps {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* Pop-up estilo Google Maps Mobile (aparece apenas após buscar um local) */
+.gmaps-card {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 440px;
+  z-index: 1050;
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 8px 16px 14px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+  border: 1px solid #e2e8f0;
+  animation: slideUpCard 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gmaps-card.hidden {
+  display: none;
+}
+
+@keyframes slideUpCard {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.gmaps-handle {
+  width: 36px;
+  height: 4px;
+  background: #cbd5e1;
+  border-radius: 99px;
+  margin: 0 auto 10px;
+}
+
+.gmaps-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.gmaps-title-wrap {
+  min-width: 0;
+}
+
+.gmaps-origin {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #1a73e8;
+  background: #e8f0fe;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+
+.gmaps-header h2 {
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.gmaps-sub {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gmaps-close {
+  background: #f1f5f9;
+  border: none;
+  color: #475569;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Métricas em 3 colunas (Preço, Distância km, Tempo) */
+.gmaps-metrics {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.metric-pill {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.metric-pill.price {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.metric-label {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.4px;
+  margin-bottom: 2px;
+}
+
+.metric-pill.price .metric-label {
+  color: #059669;
+}
+
+.metric-pill strong {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.metric-pill.price strong {
+  font-size: 17px;
+  color: #059669;
+}
+
+/* Botão opcional de mostrar/ocultar rota */
+.gmaps-actions {
+  display: flex;
+}
+
+.btn-route {
+  width: 100%;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: all 0.2s;
+}
+
+.btn-route.active {
+  background: #e8f0fe;
+  border-color: #bfdbfe;
+  color: #1a73e8;
+}

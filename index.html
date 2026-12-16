@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Transfer Foz • Mapa de Preço Fixo</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Topo Minimalista com Barra de Pesquisa -->
+  <header class="top-bar">
+    <div class="header-card">
+      <div class="header-top-row">
+        <div class="brand">
+          <div class="brand-icon"><i class="fa-solid fa-car-side"></i></div>
+          <div>
+            <h1>Transfer Foz • Preço Fixo</h1>
+            <p>Busque seu hotel/rua ou toque na região</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Pesquisa Principal -->
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input
+          type="text"
+          id="input-search"
+          placeholder="Buscar hotel, Airbnb, rua ou ponto turístico..."
+          autocomplete="off"
+        />
+        <button id="btn-clear-search" class="btn-clear hidden" aria-label="Limpar busca">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div id="search-results" class="search-dropdown hidden"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mapa em Tela Cheia -->
+  <div id="map"></div>
+
+  <!-- Pop-up estilo Google Maps Mobile (só aparece ao selecionar um destino na busca) -->
+  <div id="gmaps-card" class="gmaps-card hidden">
+    <div class="gmaps-handle"></div>
+
+    <div class="gmaps-header">
+      <div class="gmaps-title-wrap">
+        <span class="gmaps-origin">Saída: Travessa Augusto dos Anjos</span>
+        <h2 id="gmaps-dest-name">Tarobá Hotel</h2>
+        <p id="gmaps-dest-sub" class="gmaps-sub">Centro • Foz do Iguaçu</p>
+      </div>
+      <button id="btn-close-gmaps" class="gmaps-close" aria-label="Fechar detalhes">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Pílulas de informação estilo Google Maps -->
+    <div class="gmaps-metrics">
+      <div class="metric-pill price">
+        <span class="metric-label">PREÇO FIXO</span>
+        <strong id="gmaps-price">R$ 40</strong>
+      </div>
+
+      <div class="metric-pill">
+        <span class="metric-label">DISTÂNCIA</span>
+        <strong id="gmaps-distance">3,6 km</strong>
+      </div>
+
+      <div class="metric-pill">
+        <span class="metric-label">TEMPO EST.</span>
+        <strong id="gmaps-duration">~8 min</strong>
+      </div>
+    </div>
+
+    <!-- Botão opcional para mostrar/ocultar a rota azul no mapa -->
+    <div class="gmaps-actions">
+      <button id="btn-toggle-route" class="btn-route active">
+        <i class="fa-solid fa-route"></i> <span id="route-btn-text">Ocultar rota no mapa</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/zonas.js"></script>
+  <script src="js/mapa.js"></script>
+</body>
+</html>
