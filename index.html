@@ -2,90 +2,201 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Transfer Foz • Mapa de Preço Fixo</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <meta name="description" content="Simulador de transfer com preço fixo por região em Foz do Iguaçu. Escolha seu motorista e reserve pelo WhatsApp." />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
-  <!-- Topo Minimalista com Barra de Pesquisa -->
+  <!-- Sprite de ícones -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></symbol>
+      <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M3 12h18"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.5 2.6 3.5 5.5"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+      <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Topo: marca, atalhos e busca -->
   <header class="top-bar">
     <div class="header-card">
       <div class="header-top-row">
         <div class="brand">
-          <div class="brand-icon"><i class="fa-solid fa-car-side"></i></div>
+          <div class="brand-icon"><svg class="ic"><use href="#i-car"/></svg></div>
           <div>
             <h1>Transfer Foz • Preço Fixo</h1>
             <p>Busque seu hotel/rua ou toque na região</p>
           </div>
         </div>
+        <div class="header-actions">
+          <button id="btn-abrir-motoristas" class="icon-btn" aria-label="Escolher motorista" title="Motoristas">
+            <svg class="ic"><use href="#i-users"/></svg>
+          </button>
+          <button id="btn-abrir-precos" class="icon-btn" aria-label="Tabela de preços" title="Preços por região">
+            <svg class="ic"><use href="#i-list"/></svg>
+          </button>
+        </div>
       </div>
 
-      <!-- Barra de Pesquisa Principal -->
       <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input
-          type="text"
-          id="input-search"
-          placeholder="Buscar hotel, Airbnb, rua ou ponto turístico..."
-          autocomplete="off"
-        />
+        <svg class="ic search-icon"><use href="#i-search"/></svg>
+        <input type="text" id="input-search" placeholder="Buscar hotel, Airbnb, rua ou ponto turístico..."
+               autocomplete="off" aria-label="Buscar destino" />
         <button id="btn-clear-search" class="btn-clear hidden" aria-label="Limpar busca">
-          <i class="fa-solid fa-xmark"></i>
+          <svg class="ic"><use href="#i-x"/></svg>
         </button>
-        <div id="search-results" class="search-dropdown hidden"></div>
+        <button id="btn-locate" class="btn-locate" aria-label="Usar minha localização" title="Usar minha localização">
+          <svg class="ic"><use href="#i-locate"/></svg>
+        </button>
+        <div id="search-results" class="search-dropdown hidden" role="listbox"></div>
       </div>
     </div>
   </header>
 
-  <!-- Mapa em Tela Cheia -->
   <div id="map"></div>
 
-  <!-- Pop-up estilo Google Maps Mobile (só aparece ao selecionar um destino na busca) -->
-  <div id="gmaps-card" class="gmaps-card hidden">
+  <!-- Card do destino -->
+  <section id="gmaps-card" class="gmaps-card hidden" aria-live="polite">
     <div class="gmaps-handle"></div>
 
     <div class="gmaps-header">
       <div class="gmaps-title-wrap">
         <span class="gmaps-origin">Saída: Travessa Augusto dos Anjos</span>
-        <h2 id="gmaps-dest-name">Tarobá Hotel</h2>
-        <p id="gmaps-dest-sub" class="gmaps-sub">Centro • Foz do Iguaçu</p>
+        <h2 id="gmaps-dest-name"></h2>
+        <p id="gmaps-dest-sub" class="gmaps-sub"></p>
       </div>
       <button id="btn-close-gmaps" class="gmaps-close" aria-label="Fechar detalhes">
-        <i class="fa-solid fa-xmark"></i>
+        <svg class="ic"><use href="#i-x"/></svg>
       </button>
     </div>
 
-    <!-- Pílulas de informação estilo Google Maps -->
-    <div class="gmaps-metrics">
-      <div class="metric-pill price">
-        <span class="metric-label">PREÇO FIXO</span>
-        <strong id="gmaps-price">R$ 40</strong>
-      </div>
+    <div id="card-alertas"></div>
 
+    <div class="gmaps-metrics">
+      <div class="metric-pill price" id="pill-preco">
+        <span class="metric-label" id="gmaps-price-label">PREÇO FIXO</span>
+        <strong id="gmaps-price">—</strong>
+      </div>
       <div class="metric-pill">
         <span class="metric-label">DISTÂNCIA</span>
-        <strong id="gmaps-distance">3,6 km</strong>
+        <strong id="gmaps-distance">...</strong>
       </div>
-
       <div class="metric-pill">
         <span class="metric-label">TEMPO EST.</span>
-        <strong id="gmaps-duration">~8 min</strong>
+        <strong id="gmaps-duration">...</strong>
       </div>
     </div>
 
-    <!-- Botão opcional para mostrar/ocultar a rota azul no mapa -->
+    <div class="segmented" id="seg-tipo" role="group" aria-label="Tipo de viagem">
+      <button data-tipo="ida" class="active">Só ida</button>
+      <button data-tipo="idavolta">Ida e volta</button>
+    </div>
+
+    <details class="opcoes" id="opcoes">
+      <summary><svg class="ic"><use href="#i-sliders"/></svg> Veículo, passageiros, horário e adicionais</summary>
+
+      <div class="opcoes-corpo">
+        <div class="campo">
+          <span class="campo-label">Veículo</span>
+          <div id="chips-veiculo-card" class="chips"></div>
+        </div>
+
+        <div class="campo linha">
+          <span class="campo-label">Passageiros</span>
+          <div class="stepper" data-campo="pax">
+            <button type="button" data-delta="-1" aria-label="Menos passageiros"><svg class="ic"><use href="#i-minus"/></svg></button>
+            <output id="out-pax">1</output>
+            <button type="button" data-delta="1" aria-label="Mais passageiros"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <span class="campo-label">Data e hora</span>
+          <div class="data-hora">
+            <input type="date" id="in-data" aria-label="Data" />
+            <input type="time" id="in-hora" aria-label="Hora" />
+          </div>
+        </div>
+
+        <div class="campo linha">
+          <span class="campo-label" id="lbl-espera">Espera (horas)</span>
+          <div class="stepper" data-campo="esperaHoras">
+            <button type="button" data-delta="-1" aria-label="Menos espera"><svg class="ic"><use href="#i-minus"/></svg></button>
+            <output id="out-espera">0</output>
+            <button type="button" data-delta="1" aria-label="Mais espera"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+        </div>
+
+        <div class="campo linha">
+          <span class="campo-label">Paradas extras</span>
+          <div class="stepper" data-campo="paradas">
+            <button type="button" data-delta="-1" aria-label="Menos paradas"><svg class="ic"><use href="#i-minus"/></svg></button>
+            <output id="out-paradas">0</output>
+            <button type="button" data-delta="1" aria-label="Mais paradas"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <ul id="breakdown" class="breakdown"></ul>
+
     <div class="gmaps-actions">
-      <button id="btn-toggle-route" class="btn-route active">
-        <i class="fa-solid fa-route"></i> <span id="route-btn-text">Ocultar rota no mapa</span>
+      <button id="btn-toggle-route" class="btn-sec active" aria-label="Mostrar ou ocultar rota" title="Mostrar/ocultar rota">
+        <svg class="ic"><use href="#i-route"/></svg>
+      </button>
+      <button id="btn-compartilhar" class="btn-sec" aria-label="Compartilhar orçamento" title="Compartilhar orçamento">
+        <svg class="ic"><use href="#i-share"/></svg>
+      </button>
+      <button id="btn-reservar" class="btn-primary">
+        <svg class="ic"><use href="#i-users"/></svg> <span id="btn-reservar-txt">Reservar motorista</span>
       </button>
     </div>
-  </div>
+  </section>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/zonas.js"></script>
-  <script src="js/mapa.js"></script>
+  <!-- Painel inferior com abas: Motoristas | Preços -->
+  <div id="sheet-backdrop" class="sheet-backdrop hidden"></div>
+  <section id="sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Motoristas e preços">
+    <div class="sheet-top">
+      <div class="gmaps-handle"></div>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-motoristas" data-aba="motoristas" class="active">
+          <svg class="ic"><use href="#i-users"/></svg> Motoristas
+        </button>
+        <button role="tab" id="tab-precos" data-aba="precos">
+          <svg class="ic"><use href="#i-list"/></svg> Preços
+        </button>
+        <button id="btn-close-sheet" class="gmaps-close" aria-label="Fechar">
+          <svg class="ic"><use href="#i-x"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="sheet-conteudo" class="sheet-conteudo"></div>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
